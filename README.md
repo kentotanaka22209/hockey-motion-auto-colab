@@ -1,38 +1,39 @@
-# Hockey Motion Auto-Colab — 「放置・1クリック」全自動版（ルートB）
+# Hockey Motion Hub — 全自動解析 & 統合Webポータル（ルートB カスタマイズ強化版）
 
 練習動画を Google Drive の `inputs/` に放り込んで、Colab で **「ランタイム → すべてのセルを実行」** を1回押すだけ。  
-手動トリミング・5点クリック・種目入力・ビューアへのD&Dをすべて廃止し、スマホで即再生できる **`compare.mp4`** とデータ埋め込み済みの **`report.html`** を全自動生成します。
+**自分・プロ両方の「実写動画＋骨格オーバーレイ」比較動画 (`compare.mp4`)** を自動生成し、さらに **1つの統合ポータルサイト（Hockey Motion Hub）へ自動アップロード** するため、いちいち Drive から HTML をダウンロードして開く手間がゼロになります。
 
-- **Colab で1クリック起動 (`run_all.ipynb`)**:  
-  [![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/kentotanaka22209/hockey-motion-auto-colab/blob/main/run_all.ipynb)
-- **自動生成レポート (`report.html`) のライブサンプル**:  
+- **統合ポータルサイト（全クリップ一覧・実写比較動画・カスタム診断）**:  
   https://kentotanaka22209.github.io/hockey-motion-auto-colab/
+- **Colab で1クリック起動（`run_all.ipynb`）**:  
+  [![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/kentotanaka22209/hockey-motion-auto-colab/blob/main/run_all.ipynb)
 - **スマホ1タップ最速版（ルートA・オフラインPWA）**:  
   https://kentotanaka22209.github.io/hockey-motion-pwa/
 
 ---
 
-## ユーザー操作フロー（2ステップ完結）
+## 新機能ハイライト
 
-1. **Google Drive に動画を入れる**: `MyDrive/HockeyAnalyzer/inputs/` に自分の練習動画（複数本OK）をアップロード。
-   - 種目を固定したい場合だけ `inputs/skating/` または `inputs/handling/` サブフォルダへ入れます（直下なら完全自動判定）。
-   - プロの参考動画を追加したい場合は `pro_inputs/` に入れるだけで自動テンプレート化されます。
-2. **Colab で「すべて実行」を押して放置**: [run_all.ipynb を Colab で開く](https://colab.research.google.com/github/kentotanaka22209/hockey-motion-auto-colab/blob/main/run_all.ipynb) → ランタイムを **T4 GPU** にして **「ランタイム → すべてのセルを実行」**。
-3. **完成物を確認**: `MyDrive/HockeyAnalyzer/outputs/<クリップ名>/` に以下が自動生成されます：
-   - `compare.mp4`: 左＝自分／右＝プロのDTW同期比較動画（H.264 / iPhone・iPad即再生対応）
-   - `report.html`: 骨格オーバーレイ・時系列波形グラフ・差分ジャンプが全部入った単体HTML
-   - `data.json`: ルートA（PWA）とも共通の解析JSONデータ
+### 1. 自分＆プロ両方とも「実写動画＋骨格オーバーレイ」比較動画
+- `MyDrive/HockeyAnalyzer/pro_inputs/` にプロのお手本動画を入れて実行するだけで、セル2が **`templates/pro/<id>.json` とトリミング済み実写動画 `<id>.mp4` をセットで保存** します。
+- 以降の自分の練習動画では、**左＝自分の実写＋シアン骨格＆パック軌跡／右＝プロの実写＋オレンジ骨格＆パック軌跡** を DTW 同期した H.264 動画（`compare.mp4`）を自動生成します。
 
----
+### 2. 高いカスタマイズ性（Colab側 & ポータル側）
+- **Colab セル1フォーム（または `user_config.yaml`）**:
+  - 比較動画レイアウト: `side_by_side`（2画面実写＋骨格）／ `overlay_on_mine`（自分の実写にプロ骨格を骨盤合わせ重ね描き）／ `triple_view`（自分実写｜骨盤オーバーレイ｜プロ実写の3画面）
+  - 書き出し再生速度: `0.25x` / `0.5x` / `1.0x`
+  - 骨格カラー・線幅・パック軌跡フレーム数・各レイヤー＆HUD ON/OFF
+  - 独自の診断しきい値（目標ルックアップ率・膝角許容差・パック可動域目標比）
+- **統合ポータル（Web側リアルタイムカスタム）**:
+  - 骨格色・線幅・軌跡長・プロ透明度・角度ラベル・左右反転をリアルタイム変更（自動保存）
+  - 目標しきい値スライダーを動かすとその場で差分診断を再計算
+  - 比較相手を「内蔵プロ／カスタムプロ／ライブラリ内の過去の自分のクリップ」へ1クリック切替
 
-## 6つの全自動モジュール
-
-1. **アクティブ区間自動トリミング** ([`src/auto_trim.py`](src/auto_trim.py)): 骨盤・両手首の移動速度から待機時間をカットし、前後0.5秒マージン付きで切り出し（最大20秒）。
-2. **アングル・利き手・種目の自動判定** ([`src/auto_classifier.py`](src/auto_classifier.py)): 肩幅比で正面／横、手首高さで左右利き手（自動反転）を判定。サブフォルダ指定があれば優先。
-3. **スティック＆パック自動初期点ロック** ([`src/auto_locker.py`](src/auto_locker.py)): 手首ベクトル＋OpenCV LSD/Hough直線検出でスティック4点、3フレーム差分＋HSV色スコア（緑ビスケット／橙ボール／氷上黒パック）でパックを自動ロックして CoTracker3 へ投入。失敗時は `needs_manual_fix` フラグ付きで骨格比較のみ完走し、セル4で後から手動救済可能。
-4. **最適プロテンプレート自動マッチング & DTW同期** ([`src/comparator.py`](src/comparator.py)): `(種目, アングル)` に一致するお手本を自動選択（`pro_inputs/` で登録したカスタムプロを優先）。
-5. **中断耐性バッチ制御** ([`src/batch_runner.py`](src/batch_runner.py)): 1本完了ごとにキャッシュ保存＆ `inputs/` → `done/` へ自動移動。途中切断しても再実行で残りから再開。
-6. **成果物自動パッケージング** ([`src/video_renderer.py`](src/video_renderer.py) / [`src/report_builder.py`](src/report_builder.py)): `compare.mp4` と `report.html` を自動生成。
+### 3. ドライブからのHTMLダウンロード廃止（1サイト自動公開）
+1. GitHub で Fine-grained Personal Access Token を作成（対象: `hockey-motion-auto-colab`、権限: `Contents: Read and write`）。
+2. Colab の左サイドバー **🔑 シークレット** に `GITHUB_TOKEN` として1回だけ登録。
+3. 以降、`run_all.ipynb` で **「すべて実行」** を押すだけで、解析完了と同時に `docs/clips/` と `manifest.json` へ自動アップロードされ、約15秒後に **[Hockey Motion Hub](https://kentotanaka22209.github.io/hockey-motion-auto-colab/)** に新しいクリップと `compare.mp4` が反映されます。
+   - 動画を非公開のままにしたい場合は、セル1で `PUBLISH_MP4_TO_SITE = False` にすると骨格JSONのみ公開（実写動画はDrive内のみ保存）に切り替えられます。
 
 ---
 

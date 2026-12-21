@@ -171,3 +171,57 @@ def test_run_all_notebook_has_four_code_cells_and_report_html_embeds_data(tmp_pa
     assert 'id="embedded-mine"' in html
     assert 'id="embedded-pro"' in html
     assert sample_pro["meta"]["clip_id"] in html
+
+
+def test_user_config_and_threshold_overrides(tmp_path):
+    from src.user_config import ThresholdOverrides, UserConfig, apply_threshold_overrides, hex_to_bgr
+    from src.comparator import load_rules_yaml
+
+    assert hex_to_bgr("#22d3ee") == (238, 211, 34)
+    cfg = UserConfig.load_or_create(tmp_path / "user_config.yaml")
+    assert (tmp_path / "user_config.yaml").is_file()
+    assert cfg.render.layout == "side_by_side"
+    assert cfg.render.show_pro_real_video is True
+
+    rules = load_rules_yaml(REPO_ROOT / "configs/stickhandling.yaml")
+    updated = apply_threshold_overrides(
+        rules,
+        ThresholdOverrides(knee_warn_delta_deg=8.0, target_look_up_ratio=0.90),
+    )
+    assert updated["checks"]["avg_knee_angle"]["warn_delta_deg"] == 8.0
+    assert updated["checks"]["look_up_ratio"]["min_value"] == 0.90
+
+
+def test_site_publisher_compact_and_manifest_upload(monkeypatch, tmp_path):
+    from src.site_publisher import GitHubSitePublisher, compact_data_for_web, make_manifest_entry
+    from src.user_config import PublishConfig
+
+    sample_pro = json.loads((REPO_ROOT / "templates/pro/pro_handling_front_01.json").read_text(encoding="utf-8"))
+    web = compact_data_for_web(sample_pro, target_fps=30.0)
+    assert len(web["frames"]) == len(sample_pro["frames"])
+
+    entry = make_manifest_entry(sample_pro, has_mp4=True, pro_has_real_video=True)
+    assert entry["has_mp4"] is True
+    assert entry["pro_has_real_video"] is True
+    assert entry["mp4_url"].endswith("/compare.mp4")
+
+    # Verify mocked GitHub publish writes data.json, compare.mp4, and manifest.json
+    uploaded = {}
+    pub = GitHubSitePublisher(PublishConfig(enabled=True, publish_mp4=True), token="fake_tok")
+    monkeypatch.setattr(pub, "_get_file_sha_and_bytes", lambda path: (None, None))
+    monkeypatch.setattr(pub, "_put_file", lambda path, data, msg: uploaded.setdefault(path, data) and path)
+
+    fake_mp4 = tmp_path / "compare.mp4"
+    fake_mp4.write_bytes(b"0" * 1024)
+    res = pub.publish_clip(sample_pro, compare_mp4_path=fake_mp4, pro_has_real_video=True)
+    assert res["published"] is True
+    assert res["has_mp4"] is True
+    assert f"docs/clips/{sample_pro['meta']['clip_id']}/data.json" in uploaded
+    assert f"docs/clips/{sample_pro['meta']['clip_id']}/compare.mp4" in uploaded
+    assert "docs/clips/manifest.json" in uploaded
+
+    # Also verify seeded portal manifest is valid
+    seeded = json.loads((REPO_ROOT / "docs/clips/manifest.json").read_text(encoding="utf-8"))
+    assert len(seeded["clips"]) >= 2
+    assert len(seeded["pro_templates"]) >= 3
+
