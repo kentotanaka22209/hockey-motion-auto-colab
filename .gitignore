@@ -1,0 +1,28 @@
+# Local / Drive runtime folders
+cache/
+inputs/
+pro_inputs/
+done/
+outputs/
+*.mp4
+*.mov
+*.avi
+*.mkv
+*.webm
+
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+.pytest_cache/
+*.egg-info/
+
+# Weights
+*.pt
+*.pth
+*.task
+*.onnx
+
+# OS
+.DS_Store
+Thumbs.db
