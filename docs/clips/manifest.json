@@ -1,5 +1,5 @@
 {
-  "updated_at": "2026-12-21T10:15:00",
+  "updated_at": "2026-12-22T02:22:25",
   "pro_templates": [
     {
       "id": "pro_handling_front_01",
@@ -21,6 +21,35 @@
     }
   ],
   "clips": [
+    {
+      "clip_id": "20261222_IMG_0665",
+      "created_at": "2026-12-22T02:22:25",
+      "technique": "stickhandling",
+      "camera_angle": "front",
+      "handedness": "right",
+      "surface": "inline",
+      "pro_template_id": "pro_handling_front_01",
+      "pro_has_real_video": false,
+      "has_mp4": true,
+      "needs_manual_fix": true,
+      "warn_count": 1,
+      "top_issue": "プロより膝が64.2°浅い（自分 167.8° / プロ 103.7°）。腰を落としてアスレチックスタンスを維持",
+      "summary": {
+        "avg_knee_angle": 167.84,
+        "l_knee_angle_avg": 165.94,
+        "r_knee_angle_avg": 169.73,
+        "avg_torso_lean_deg": 12.48,
+        "hip_vertical_std": 0.1763,
+        "stride_symmetry_pct": 87.48,
+        "avg_shin_angle_deg": 28.53,
+        "max_shin_angle_deg": 54.58,
+        "look_up_ratio": 1.0,
+        "avg_hand_spacing": 0.705,
+        "avg_hand_torso_dist": 0.464
+      },
+      "data_url": "./clips/20261222_IMG_0665/data.json",
+      "mp4_url": "./clips/20261222_IMG_0665/compare.mp4"
+    },
     {
       "clip_id": "demo_20261221_handling",
       "created_at": "2026-12-21T10:15:00",
