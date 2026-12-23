@@ -1,3 +1,7 @@
+> **移行のお知らせ**
+> このリポジトリは統合モノレポ **[HockeyMotion](https://github.com/kentotanaka22209/HockeyMotion)** へ移行しました。
+> 本リポジトリおよび旧URLは当面残りますが、同梱の1セルColab版および今後の更新は **[HockeyMotion](https://github.com/kentotanaka22209/HockeyMotion)** をご利用ください（Web PWA: [kentotanaka22209.github.io/HockeyMotion](https://kentotanaka22209.github.io/HockeyMotion/) / iOS `.ipa`: GitHub Releases）。
+
 # Hockey Motion Hub — 全自動解析 & 統合Webポータル（ルートB カスタマイズ強化版）
 
 練習動画を Google Drive の `inputs/` に放り込んで、Colab で **「ランタイム → すべてのセルを実行」** を1回押すだけ。  
